@@ -2,7 +2,7 @@
 <img src="./assets/eventra-icon-animated.svg" width="120">
 </p>
 
-# Eventra CLI Plugin — Svelte
+# Eventra CLI Plugin - Svelte
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@eventra_dev/cli-plugin-svelte"><img alt="npm version" src="https://img.shields.io/npm/v/@eventra_dev/cli-plugin-svelte.svg?style=flat-square&color=blue"></a>
@@ -14,7 +14,7 @@
   <img alt="license" src="https://img.shields.io/npm/l/@eventra_dev/cli-plugin-svelte?style=flat-square&color=lightgrey">
 </p>
 
-Official [**Eventra CLI**](https://www.npmjs.com/package/@eventra_dev/eventra-cli) plugin — extracts `track()` calls from Svelte components (`.svelte`), so `eventra sync`/`check`/`watch` understand Svelte and SvelteKit code the same way they already understand plain TypeScript.
+Official [**Eventra CLI**](https://www.npmjs.com/package/@eventra_dev/eventra-cli) plugin - extracts `track()` calls from Svelte components (`.svelte`), so `eventra sync`/`check`/`watch` understand Svelte and SvelteKit code the same way they already understand plain TypeScript.
 
 ---
 
@@ -22,7 +22,7 @@ Official [**Eventra CLI**](https://www.npmjs.com/package/@eventra_dev/eventra-cl
 
 The CLI core is framework-agnostic and only walks TypeScript and JavaScript files (`.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs`). This plugin teaches it `.svelte`: it parses each component with the real Svelte compiler ([`svelte/compiler`](https://www.npmjs.com/package/svelte)) - not a regex - and hands the CLI a single virtual TypeScript module per file, so every existing detection rule (direct SDK calls, function wrappers, cross-file propagation, dynamic-name reporting) applies to Svelte code without any Svelte-specific case in the core engine.
 
-Svelte and SvelteKit `.svelte` files are handled the same way — SvelteKit routes/layouts/components are ordinary Svelte components.
+Svelte and SvelteKit `.svelte` files are handled the same way - SvelteKit routes/layouts/components are ordinary Svelte components.
 
 ---
 
@@ -46,7 +46,7 @@ Enable it in `eventra.json`:
 }
 ```
 
-`sync.include` does **not** need `**/*.svelte` added manually — the plugin registers it via `includeGlobs`.
+`sync.include` does **not** need `**/*.svelte` added manually - the plugin registers it via `includeGlobs`.
 
 ---
 
@@ -54,7 +54,7 @@ Enable it in `eventra.json`:
 
 ### `<script>` / `<script context="module">`
 
-Handled exactly like a regular `.ts` file — direct SDK calls, function wrappers, variables, ternaries, cross-file propagation all apply:
+Handled exactly like a regular `.ts` file - direct SDK calls, function wrappers, variables, ternaries, cross-file propagation all apply:
 
 ```svelte
 <script lang="ts">
@@ -66,15 +66,15 @@ Handled exactly like a regular `.ts` file — direct SDK calls, function wrapper
 </script>
 ```
 
-`<script context="module">` (runs once, before any instance) and the instance `<script>` are merged into one module, module code first. Svelte 5 runes (`$props`, `$state`, `$derived`, `$effect`, …) pass through untouched — they're ordinary JS/TS to the underlying compiler.
+`<script context="module">` (runs once, before any instance) and the instance `<script>` are merged into one module, module code first. Svelte 5 runes (`$state`, `$derived`, `$effect`, …) pass through untouched - they're ordinary JS/TS to the underlying compiler; `$props()` becomes the parameter of the component, see [Props of a component](#props-of-a-component-whatever-they-are-called).
 
-### Template — literal event attributes
+### Template - literal event attributes
 
 ```svelte
 <button event="checkout.cta">Pay</button>
 ```
 
-### Template — dynamic event attributes
+### Template - dynamic event attributes
 
 ```svelte
 <button event={computedEventName}>Pay</button>
@@ -84,7 +84,7 @@ The expression is copied as-is into the same module scope as the script. If it r
 
 Three forms are read: the literal (`event="..."`), the expression (`event={...}`) and the shorthand `{event}` (the same as `event={event}`). An interpolated string like `event="a-{b}"` is read as the template literal it is (`` `a-${b}` ``): when every `{...}` in it resolves to a constant the event is found, and when not it is reported as a dynamic occurrence, never dropped. A `{...spread}` that happens to carry an `event` is not read.
 
-`event` is recognized on any tag — plain elements, components, `{#if}`/`{:else if}`/`{:else}`, `{#each}`, `{#await}`/`{:then}`/`{:catch}`, `{#key}`, and slot content — since the plugin walks the whole template rather than special-casing specific block types.
+`event` is recognized on any tag - plain elements, components, `{#if}`/`{:else if}`/`{:else}`, `{#each}`, `{#await}`/`{:then}`/`{:catch}`, `{#key}`, and slot content - since the plugin walks the whole template rather than special-casing specific block types.
 
 ### Template - inline event handlers
 
@@ -147,7 +147,7 @@ A SvelteKit project's `tsconfig.json` extends `.svelte-kit/tsconfig.json`, which
 
 ## Configuration
 
-No plugin-specific config — it activates purely by being listed in `eventra.json`'s `plugins` array (see [Installation](#installation)).
+No plugin-specific config - it activates purely by being listed in `eventra.json`'s `plugins` array (see [Installation](#installation)).
 
 ---
 
@@ -166,7 +166,7 @@ export interface CliPluginSvelte {
 }
 ```
 
-No dependency on `@eventra_dev/eventra-cli` — the CLI adapts this shape internally. `.svelte` → one virtual `.svelte.ts` module (compiled script content, then a function wrapping synthetic calls for every template `event="..."` binding and the inline handler expressions). `staticSinks` describes those synthetic calls; the CLI builds its own sink detector from them. See [`@eventra_dev/eventra-cli`'s plugin docs](https://www.npmjs.com/package/@eventra_dev/eventra-cli#plugin-contract-for-authors) for the full external-plugin contract.
+No dependency on `@eventra_dev/eventra-cli` - the CLI adapts this shape internally. `.svelte` → one virtual `.svelte.ts` module (compiled script content, then a function wrapping synthetic calls for every template `event="..."` binding and the inline handler expressions). `staticSinks` describes those synthetic calls; the CLI builds its own sink detector from them. See [`@eventra_dev/eventra-cli`'s plugin docs](https://www.npmjs.com/package/@eventra_dev/eventra-cli#plugin-contract-for-authors) for the full external-plugin contract.
 
 ---
 
@@ -181,16 +181,16 @@ No dependency on `@eventra_dev/eventra-cli` — the CLI adapts this shape intern
 
 **100% statement/branch/function/line coverage** (v8 provider, `pnpm test:coverage`), enforced via a `coverage.thresholds` block in `vitest.config.ts`.
 
-**138 unit tests** (vitest), covering:
+**139 unit tests** (vitest), covering:
 
 | Area | Covers |
 |---|---|
 | SFC parsing | `context="module"` + instance merge order, comment safety, syntax-error reporting |
-| Template — literal | Nested elements, `{#if}`/`{:else if}`/`{:else}`, `{#each}`, `{#await}`/`{:then}`/`{:catch}`, `{#key}`, slots, components |
-| Template — dynamic | Raw expression passthrough, resolution through the merged script scope |
+| Template - literal | Nested elements, `{#if}`/`{:else if}`/`{:else}`, `{#each}`, `{#await}`/`{:then}`/`{:catch}`, `{#key}`, slots, components |
+| Template - dynamic | Raw expression passthrough, resolution through the merged script scope |
 | Template - inline handlers | `on:click={...}` and `onclick={...}` expressions, bare `on:click` ignored, virtual module output |
 | Edge cases | Empty `event=""`, boolean-shorthand `event`, interpolated `event="a-{b}"` |
-| Svelte 5 runes | `$props()` destructuring passes through without special-casing |
+| Svelte 5 runes | Runes pass through; `$props()` (destructured or as an object) and `export let` become the component's props |
 | Virtual module output | Single combined `.svelte.ts`, export stub when script/template are empty |
 | Plugin contract | `match()`, `includeGlobs`, `staticSinks`, `transform()` |
 
