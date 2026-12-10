@@ -77,11 +77,15 @@ function scriptLang(source: string, node: SvelteScriptNode): string {
  * explicit list of node type names) means new block/tag kinds a future Svelte
  * version adds are picked up automatically.
  */
+/** The attributes read as an event name when the host CLI names none (a CLI older than `eventAttributes`). */
+export const DEFAULT_EVENT_ATTRIBUTES: readonly string[] = ["event"];
+
 function collectFromAttributes(
   source: string,
   attributes: readonly unknown[],
   out: TemplateEventBinding[],
   handlers: string[],
+  eventAttributes: ReadonlySet<string>,
 ): void {
   for (const attribute of attributes as {
     type: string;
@@ -114,7 +118,7 @@ function collectFromAttributes(
       }
       continue;
     }
-    if (attribute.type !== "Attribute" || attribute.name !== "event") continue;
+    if (attribute.type !== "Attribute" || !eventAttributes.has(attribute.name)) continue;
 
     const value = attribute.value;
     // The boolean shorthand (`event`) has no value at all, so there is no name to read
@@ -181,6 +185,7 @@ function collectEventBindings(
   out: TemplateEventBinding[],
   handlers: string[],
   usages: TemplateComponentUsage[],
+  eventAttributes: ReadonlySet<string>,
 ): void {
   function visit(node: unknown): void {
     if (!node || typeof node !== "object") return;
@@ -209,7 +214,7 @@ function collectEventBindings(
       }
     }
     if (Array.isArray(record.attributes)) {
-      collectFromAttributes(source, record.attributes, out, handlers);
+      collectFromAttributes(source, record.attributes, out, handlers, eventAttributes);
       if (record.type === "InlineComponent" && typeof record.name === "string") {
         collectComponentProps(source, record.name, record.attributes, usages);
       }
@@ -230,7 +235,7 @@ export function describeParseError(error: unknown): string {
 }
 
 /** Parse a Svelte SFC via the real `svelte/compiler` parser (handles comments, control-flow blocks, malformed markup, etc). */
-export function parseSvelteSfc(source: string, filePath: string): ParsedSvelteSfc {
+export function parseSvelteSfc(source: string, filePath: string, eventAttributes: readonly string[] = DEFAULT_EVENT_ATTRIBUTES): ParsedSvelteSfc {
   let ast: {
     html: unknown;
     instance?: SvelteScriptNode;
@@ -274,7 +279,7 @@ export function parseSvelteSfc(source: string, filePath: string): ParsedSvelteSf
   const templateEvents: TemplateEventBinding[] = [];
   const templateHandlers: string[] = [];
   const componentUsages: TemplateComponentUsage[] = [];
-  collectEventBindings(source, ast.html, templateEvents, templateHandlers, componentUsages);
+  collectEventBindings(source, ast.html, templateEvents, templateHandlers, componentUsages, new Set(eventAttributes));
 
   // the same expression is reached from its attribute and from its own node: one copy is enough
   return { scripts, templateEvents, templateHandlers: [...new Set(templateHandlers)], componentUsages, errors: [] };

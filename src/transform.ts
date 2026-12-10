@@ -4,7 +4,7 @@ import type { CliPluginTransformInput, CliPluginTransformResult } from "./types"
 export async function transformSvelteSfc(
   input: CliPluginTransformInput,
 ): Promise<CliPluginTransformResult> {
-  const parsed = parseSvelteSfc(input.source, input.path);
+  const parsed = parseSvelteSfc(input.source, input.path, input.eventAttributes);
 
   if (parsed.errors.length > 0) {
     // A parse error means the compiler could not build a reliable tree -

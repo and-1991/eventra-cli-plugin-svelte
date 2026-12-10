@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/@eventra_dev/cli-plugin-svelte"><img alt="npm version" src="https://img.shields.io/npm/v/@eventra_dev/cli-plugin-svelte.svg?style=flat-square&color=blue"></a>
   <a href="https://www.npmjs.com/package/@eventra_dev/cli-plugin-svelte"><img alt="npm downloads" src="https://img.shields.io/npm/dm/@eventra_dev/cli-plugin-svelte.svg?style=flat-square&color=blue"></a>
-  <img alt="tests passing" src="https://img.shields.io/badge/tests-139%20passing-brightgreen?style=flat-square&logo=vitest&logoColor=white">
+  <img alt="tests passing" src="https://img.shields.io/badge/tests-142%20passing-brightgreen?style=flat-square&logo=vitest&logoColor=white">
   <img alt="coverage" src="https://img.shields.io/badge/coverage-100%25-brightgreen?style=flat-square&logo=vitest&logoColor=white">
   <img alt="node" src="https://img.shields.io/node/v/@eventra_dev/cli-plugin-svelte?style=flat-square&color=darkgreen&logo=node.js&logoColor=white">
   <a href="https://www.typescriptlang.org/"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-ready-blue?style=flat-square&logo=typescript&logoColor=white"></a>
@@ -83,6 +83,8 @@ Handled exactly like a regular `.ts` file - direct SDK calls, function wrappers,
 The expression is copied as-is into the same module scope as the script. If it resolves to a real script-level constant, the event name is detected normally; otherwise it's reported as a **dynamic occurrence** (same mechanism as `tracker.track(someVariable)` in plain TypeScript) instead of being silently dropped.
 
 Three forms are read: the literal (`event="..."`), the expression (`event={...}`) and the shorthand `{event}` (the same as `event={event}`). An interpolated string like `event="a-{b}"` is read as the template literal it is (`` `a-${b}` ``): when every `{...}` in it resolves to a constant the event is found, and when not it is reported as a dynamic occurrence, never dropped. A `{...spread}` that happens to carry an `event` is not read.
+
+Other attributes are read the same way when the CLI names them (CLI 2.7.12 or later): `data-track="..."` and `data-track={expr}` with the `openpanel` preset in `sinks`, or any attribute from an `{ "attribute": "..." }` rule. An older CLI names none, and then only `event` is read.
 
 `event` is recognized on any tag - plain elements, components, `{#if}`/`{:else if}`/`{:else}`, `{#each}`, `{#await}`/`{:then}`/`{:catch}`, `{#key}`, and slot content - since the plugin walks the whole template rather than special-casing specific block types.
 
@@ -181,7 +183,7 @@ No dependency on `@eventra_dev/eventra-cli` - the CLI adapts this shape internal
 
 **100% statement/branch/function/line coverage** (v8 provider, `pnpm test:coverage`), enforced via a `coverage.thresholds` block in `vitest.config.ts`.
 
-**139 unit tests** (vitest), covering:
+**142 unit tests** (vitest), covering:
 
 | Area | Covers |
 |---|---|
@@ -192,6 +194,7 @@ No dependency on `@eventra_dev/eventra-cli` - the CLI adapts this shape internal
 | Edge cases | Empty `event=""`, boolean-shorthand `event`, interpolated `event="a-{b}"` |
 | Svelte 5 runes | Runes pass through; `$props()` (destructured or as an object) and `export let` become the component's props |
 | Virtual module output | Single combined `.svelte.ts`, export stub when script/template are empty |
+| Named attributes | `data-track` read like `event`, literal and bound, when the CLI names it; only `event` when it does not |
 | Plugin contract | `match()`, `includeGlobs`, `staticSinks`, `transform()` |
 
 Run locally:
