@@ -183,7 +183,7 @@ No dependency on `@eventra_dev/eventra-cli` - the CLI adapts this shape internal
 
 **100% statement/branch/function/line coverage** (v8 provider, `pnpm test:coverage`), enforced via a `coverage.thresholds` block in `vitest.config.ts`.
 
-**142 unit tests** (vitest), covering:
+**145 unit tests** (vitest), covering:
 
 | Area | Covers |
 |---|---|
@@ -193,7 +193,7 @@ No dependency on `@eventra_dev/eventra-cli` - the CLI adapts this shape internal
 | Template - inline handlers | `on:click={...}` and `onclick={...}` expressions, bare `on:click` ignored, virtual module output |
 | Edge cases | Empty `event=""`, boolean-shorthand `event`, interpolated `event="a-{b}"` |
 | Svelte 5 runes | Runes pass through; `$props()` (destructured or as an object) and `export let` become the component's props |
-| Virtual module output | Single combined `.svelte.ts`, export stub when script/template are empty |
+| Virtual module output | Single combined `.svelte.ts`, export stub when script/template are empty; always a module, so two components with the same top-level name (`const e`) each keep their own |
 | Named attributes | `data-track` read like `event`, literal and bound, when the CLI names it; only `event` when it does not |
 | Plugin contract | `match()`, `includeGlobs`, `staticSinks`, `transform()` |
 

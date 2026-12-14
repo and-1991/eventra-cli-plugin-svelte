@@ -363,6 +363,10 @@ export function buildScriptModule(parsed: ParsedSvelteSfc, filePath = ""): strin
   } else if (component) {
     parts[0] = `${parts[0]}\n}\nexport default ${component};`;
   }
+  // Always a module: a script with no `import` or `export` would otherwise make a global script, and two
+  // components declaring the same top-level name (`const e`) would share it, so the second one's template read
+  // the first one's value and its event was lost. A component wrapped in a function already ends in `export default`. Last, so the script keeps its line numbers.
+  if (scripts.length > 0 && !component) parts.push("export {}");
 
   return `${parts.join("\n\n")}\n`;
 }
